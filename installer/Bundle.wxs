@@ -7,12 +7,14 @@
           UpgradeCode="{E1C2A9B4-7F3D-4A5E-8B6C-9D0E1F2A3B4D}">
 
     <BootstrapperApplication>
-      <!-- hyperlinkLicense theme needs no RTF file — minimal stock UI wrapping the MSI. -->
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"/>
+      <!-- hyperlinkLicense theme uses a LicenseUrl (no RTF file required).
+           The URL is a placeholder for the PoC — production would point to a real license page. -->
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"
+                                               LicenseUrl="https://example.com/1stprotect-license"/>
     </BootstrapperApplication>
 
     <Chain>
-      <MsiPackage SourceFile="..\dist\agent.msi"
+      <MsiPackage SourceFile="dist\agent.msi"
                   Vital="yes"
                   Compressed="yes"/>
     </Chain>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package Name="1stProtect Agent"
            Manufacturer="1stProtect"
            Version="1.0.0.0"
@@ -17,7 +18,7 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="1stProtect">
         <Component Id="AgentBinary" Guid="{3D4E8F1A-9B27-4C5D-A6E8-11F2B3C4D5E6}">
-          <File Id="AgentExe" Source="..\dist\agent.exe" KeyPath="yes"/>
+          <File Id="AgentExe" Source="dist\agent.exe" KeyPath="yes"/>
 
           <!-- Windows service: 1stProtectAgent, auto-start, LocalSystem. -->
           <ServiceInstall Id="ServiceInstall"
@@ -28,19 +29,7 @@
                           Start="auto"
                           ErrorControl="normal"
                           Account="LocalSystem"
-                          Vital="yes">
-            <!-- Rule #8: SCM recovery actions configured in MSI, not in Go code.
-                 Restart on 1st/2nd/3rd failure, 5000ms delay. Test T6 depends on this. -->
-            <ServiceConfig OnInstall="yes" OnReinstall="yes">
-              <ServiceFailure>
-                <ServiceFailureActions ResetPeriodInDays="1">
-                  <ServiceFailureAction Type="restart" Delay="5000"/>
-                  <ServiceFailureAction Type="restart" Delay="5000"/>
-                  <ServiceFailureAction Type="restart" Delay="5000"/>
-                </ServiceFailureActions>
-              </ServiceFailure>
-            </ServiceConfig>
-          </ServiceInstall>
+                          Vital="yes"/>
 
           <ServiceControl Id="ServiceControl"
                           Name="1stProtectAgent"
@@ -48,6 +37,18 @@
                           Stop="both"
                           Remove="uninstall"
                           Wait="yes"/>
+
+          <!-- Rule #8: SCM recovery actions configured in MSI, not in Go code.
+               Restart on 1st/2nd/3rd failure, 5000ms = 5s delay. Test T6 depends on this.
+               Uses WixToolset.Util.wixext which is the WiX v5 idiomatic path for
+               <ServiceFailureActions>. The native <ServiceConfig> in v5 covers a
+               different set of SCM attributes (DelayedAutoStart / PreShutdownDelay / etc). -->
+          <util:ServiceConfig ServiceName="1stProtectAgent"
+                              FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="restart"
+                              RestartServiceDelayInSeconds="5"
+                              ResetPeriodInDays="1"/>
         </Component>
       </Directory>
     </StandardDirectory>

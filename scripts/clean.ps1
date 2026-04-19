@@ -5,5 +5,5 @@ if (Test-Path dist) {
     Remove-Item -Recurse -Force dist
     Write-Host "Removed dist/"
 } else {
-    Write-Host "dist/ does not exist — nothing to clean"
+    Write-Host "dist/ does not exist - nothing to clean"
 }

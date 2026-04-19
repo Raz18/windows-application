@@ -1,4 +1,4 @@
-# generate-cert.ps1 — creates a self-signed code-signing cert in CurrentUser\My.
+# generate-cert.ps1 - creates a self-signed code-signing cert in CurrentUser\My.
 # WARNING: PoC only. Do NOT use this cert for production artifacts.
 $ErrorActionPreference = "Stop"
 
@@ -9,7 +9,7 @@ $existing = Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
     Select-Object -First 1
 
 if ($existing) {
-    Write-Host "Signing cert already present (thumbprint: $($existing.Thumbprint)) — leaving it in place."
+    Write-Host "Signing cert already present (thumbprint: $($existing.Thumbprint)) - leaving it in place."
     return
 }
 
