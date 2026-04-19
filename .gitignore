@@ -1,0 +1,19 @@
+# Build output
+dist/
+
+# Signing certificates (local only, except placeholder)
+cert/*
+!cert/.gitkeep
+
+# Go
+*.exe
+*.msi
+coverage.out
+vendor/
+
+# Editor / OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
