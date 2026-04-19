@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="1stProtect Agent"
+           Manufacturer="1stProtect"
+           Version="1.0.0.0"
+           UpgradeCode="{7B9F4A2E-4C51-4D8A-9E3F-2A1C6D8B4F10}"
+           Scope="perMachine">
+
+    <!-- Public property: LOG_LEVEL (all-caps, per integration contract §4). -->
+    <Property Id="LOG_LEVEL" Value="INFO" Secure="yes"/>
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed."/>
+
+    <MediaTemplate EmbedCab="yes"/>
+
+    <!-- Binary + service registration -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="1stProtect">
+        <Component Id="AgentBinary" Guid="{3D4E8F1A-9B27-4C5D-A6E8-11F2B3C4D5E6}">
+          <File Id="AgentExe" Source="dist\agent.exe" KeyPath="yes"/>
+
+          <!-- Windows service: 1stProtectAgent, auto-start, LocalSystem. -->
+          <ServiceInstall Id="ServiceInstall"
+                          Name="1stProtectAgent"
+                          DisplayName="1stProtect Agent"
+                          Description="1stProtect endpoint agent PoC"
+                          Type="ownProcess"
+                          Start="auto"
+                          ErrorControl="normal"
+                          Account="LocalSystem"
+                          Vital="yes"/>
+
+          <ServiceControl Id="ServiceControl"
+                          Name="1stProtectAgent"
+                          Start="install"
+                          Stop="both"
+                          Remove="uninstall"
+                          Wait="yes"/>
+
+          <!-- Rule #8: SCM recovery actions configured in MSI, not in Go code.
+               Restart on 1st/2nd/3rd failure, 5000ms = 5s delay. Test T6 depends on this.
+               Uses WixToolset.Util.wixext which is the WiX v5 idiomatic path for
+               <ServiceFailureActions>. The native <ServiceConfig> in v5 covers a
+               different set of SCM attributes (DelayedAutoStart / PreShutdownDelay / etc). -->
+          <util:ServiceConfig ServiceName="1stProtectAgent"
+                              FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="restart"
+                              RestartServiceDelayInSeconds="5"
+                              ResetPeriodInDays="1"/>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- Log directory: %ProgramData%\1stProtect\ (log file created by agent on first run). -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="LogFolder" Name="1stProtect">
+        <Component Id="LogDirComponent" Guid="{5F7A2B1C-3D8E-4A9B-B0C1-D2E3F4A5B6C7}">
+          <CreateFolder/>
+          <!-- Harmless HKLM marker to give this empty-folder component a KeyPath. -->
+          <RegistryValue Root="HKLM"
+                         Key="SOFTWARE\1stProtect\LogDir"
+                         Name="Created"
+                         Type="integer"
+                         Value="1"
+                         KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- Registry entries: LogLevel (REG_SZ from LOG_LEVEL property) + Installed (REG_DWORD=1). -->
+    <Component Id="RegistryEntries"
+               Directory="INSTALLFOLDER"
+               Guid="{8E2D6C3F-1A4B-4F7E-9C5A-6B7D8E9F0A12}">
+      <RegistryKey Root="HKLM"
+                   Key="SOFTWARE\1stProtect"
+                   ForceCreateOnInstall="yes"
+                   ForceDeleteOnUninstall="yes">
+        <RegistryValue Name="LogLevel" Type="string" Value="[LOG_LEVEL]" KeyPath="yes"/>
+        <RegistryValue Name="Installed" Type="integer" Value="1"/>
+      </RegistryKey>
+    </Component>
+
+    <Feature Id="Main" Title="1stProtect Agent" Level="1">
+      <ComponentRef Id="AgentBinary"/>
+      <ComponentRef Id="LogDirComponent"/>
+      <ComponentRef Id="RegistryEntries"/>
+    </Feature>
+  </Package>
+</Wix>
