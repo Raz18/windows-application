@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="1stProtect Agent Setup"
+          Manufacturer="1stProtect"
+          Version="1.0.0.0"
+          UpgradeCode="{E1C2A9B4-7F3D-4A5E-8B6C-9D0E1F2A3B4D}">
+
+    <BootstrapperApplication>
+      <!-- hyperlinkLicense theme needs no RTF file — minimal stock UI wrapping the MSI. -->
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"/>
+    </BootstrapperApplication>
+
+    <Chain>
+      <MsiPackage SourceFile="..\dist\agent.msi"
+                  Vital="yes"
+                  Compressed="yes"/>
+    </Chain>
+  </Bundle>
+</Wix>
