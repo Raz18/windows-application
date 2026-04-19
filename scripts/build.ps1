@@ -24,8 +24,13 @@ try {
         Select-Object -First 1
     if (-not $cert) { throw "No signing cert found - run .\scripts\generate-cert.ps1 first" }
 
-    # 4. Build MSI (Util extension required for Rule #8 ServiceFailureActions)
-    wix build installer\Package.wxs -ext WixToolset.Util.wixext -o dist\agent.msi
+    # 4. Build MSI (Util extension required for Rule #8 ServiceFailureActions).
+    #    -arch x64 is REQUIRED even though Package.wxs uses ProgramFiles64Folder:
+    #    without it WiX builds a 32-bit MSI and Windows Installer silently
+    #    redirects the folder reference to %ProgramFiles(x86)%, which violates
+    #    the integration contract (§4 says %ProgramFiles%). Phase 4 testing
+    #    caught this the first time the tests asserted the binary path.
+    wix build installer\Package.wxs -ext WixToolset.Util.wixext -arch x64 -o dist\agent.msi
     if ($LASTEXITCODE -ne 0) { throw "wix build (MSI) failed" }
 
     # 5. Sign MSI

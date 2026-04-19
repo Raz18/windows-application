@@ -68,7 +68,7 @@ func (h *HTTPServer) Start(ctx context.Context) error {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/health", healthHandler)
+	mux.HandleFunc("/health", h.handleHealth)
 	h.srv = &http.Server{Handler: mux}
 
 	h.logger.Info(fmt.Sprintf("http listening on 127.0.0.1:%d", h.port))
@@ -98,13 +98,16 @@ func (h *HTTPServer) Stop(ctx context.Context) error {
 	return nil
 }
 
-// healthHandler serves GET /health with {"status":"Running"} (DESIGN_SPEC §4).
-// No auth. Non-GET methods get 405.
-func healthHandler(w http.ResponseWriter, r *http.Request) {
+// handleHealth serves GET /health with {"status":"Running"} (DESIGN_SPEC §4).
+// No auth. Non-GET methods get 405. Method is on HTTPServer so it can log
+// per-request at DEBUG level — necessary for T3 to observe LOG_LEVEL=DEBUG
+// behavior (the rest of the agent's hot path is INFO/ERROR only).
+func (h *HTTPServer) handleHealth(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	h.logger.Debug(fmt.Sprintf("GET /health from %s", r.RemoteAddr))
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": "Running"})
 }
