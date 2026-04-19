@@ -1,3 +1,5 @@
 module github.com/Raz18/windows-application
 
-go 1.22
+go 1.25.0
+
+require golang.org/x/sys v0.43.0
