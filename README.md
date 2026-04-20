@@ -161,6 +161,11 @@ HTTP Server
   Endpoint:            GET /health
                        Response: 200 OK
                        Body (JSON): {"status": "Running"}
+                       ("Stopped" is semantically valid per spec §1.4 but
+                        unreachable in practice — a stopped service cannot
+                        respond to HTTP. T5 asserts the endpoint becomes
+                        unreachable after uninstall, which is the operational
+                        signal that replaces a "Stopped" payload.)
 
 MSI Properties
   LOG_LEVEL            Public property (all-caps identifier).
